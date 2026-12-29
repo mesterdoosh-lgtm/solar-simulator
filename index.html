@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محاكي الطاقة الشمسية - ورشة العمل التفاعلية</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#f59e0b" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #121c30;
+      --panel-2: #18253f;
+      --text: #eef4ff;
+      --muted: #9fb0cc;
+      --accent: #f59e0b;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --pos: #ef4444;
+      --neg: #38bdf8;
+      --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #090f1a 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      background: rgba(18, 28, 48, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand h1 { margin: 0; font-size: 1.05rem; color: var(--accent); }
+    .brand small { color: var(--muted); font-size: 0.78rem; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0b1220;
+      border-color: var(--accent);
+    }
+    main { max-width: 1120px; margin: 0 auto; padding: 18px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    button.action {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.action.green { background: var(--accent-2); color: #052e16; }
+    button.action.warn { background: var(--danger); color: #fff; }
+    button.action.ghost { background: var(--panel-2); border: 1px solid var(--border); }
+    .nodes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .node {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .node-title { font-weight: 700; margin-bottom: 8px; font-size: 0.92rem; }
+    .ports { display: flex; justify-content: space-between; gap: 8px; }
+    .port-btn {
+      flex: 1;
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #fff;
+    }
+    .port-btn.pos { background: rgba(239, 68, 68, 0.28); border-color: var(--pos); }
+    .port-btn.neg { background: rgba(56, 189, 248, 0.25); border-color: var(--neg); }
+    .port-btn.selected { outline: 3px solid var(--accent); }
+    .wire-list { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .wire-chip {
+      background: #0c1628;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .wire-chip button {
+      background: none;
+      border: none;
+      color: #fca5a5;
+      cursor: pointer;
+      font-weight: 700;
+      padding: 0;
+    }
+    .status-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0c1628;
+      line-height: 1.6;
+    }
+    .status-box.ok { border-color: var(--accent-2); color: #bbf7d0; }
+    .status-box.err { border-color: var(--danger); color: #fecaca; }
+    .meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+    .meter { background: #0c1628; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .meter strong { display: block; font-size: 1.1rem; color: var(--accent); }
+    .meter span { color: var(--muted); font-size: 0.78rem; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 20px 12px 28px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>محاكي الطاقة الشمسية - ورشة العمل التفاعلية</h1>
+      <small>توصيل • حماية • ورشة للمبتدئين • تجارب عملية</small>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="lab">مختبر التوصيل</button>
+      <button class="tab-btn" data-tab="workshop">ورشة المبتدئين</button>
+      <button class="tab-btn" data-tab="challenges">التجارب العملية</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="lab" class="section active">
+      <div class="card">
+        <div class="controls">
+          <label>شدة الشمس: <strong id="sunVal">80%</strong>
+            <input id="sunRange" type="range" min="0" max="100" value="80" />
+          </label>
+          <button class="action green" id="autoWireBtn">التوصيل التلقائي الصحيح</button>
+          <button class="action ghost" id="verifyBtn">تحقق من التوصيل</button>
+          <button class="action warn" id="clearWiresBtn">مسح الأسلاك</button>
+        </div>
+
+        <div id="statusBox" class="status-box">
+          اختر طرفًا من جهاز (موجب + أو سالب -) ثم اختر الطرف المقابل في الجهاز الآخر لتوصيل سلك.
+        </div>
+
+        <div class="meters">
+          <div class="meter"><strong id="pvPower">0 W</strong><span>قدرة الألواح (PV)</span></div>
+          <div class="meter"><strong id="batVolt">12.6 V</strong><span>جهد البطارية</span></div>
+          <div class="meter"><strong id="loadPower">0 W</strong><span>الأحمال المنزلية</span></div>
+          <div class="meter"><strong id="wireCount">0</strong><span>عدد الأسلاك الموصلة</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="node-title">أطراف التوصيل التفاعلية</div>
+        <div class="nodes-grid" id="nodesGrid"></div>
+        <div style="margin-top:14px;">
+          <div class="node-title">الأسلاك الحالية</div>
+          <ul class="wire-list" id="wireList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="workshop" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <h3>مكونات النظام الشمسي</h3>
+          <ul>
+            <li><strong>الألواح الشمسية (PV):</strong> تحوّل ضوء الشمس إلى تيار مستمر (DC).</li>
+            <li><strong>منظم الشحن (Controller):</strong> يحمي البطارية من الشحن الزائد والتفريغ العميق.</li>
+            <li><strong>البطارية (Battery):</strong> تخزّن الطاقة للاستخدام ليلًا أو عند انخفاض الشمس.</li>
+            <li><strong>الإنفرتر (Inverter):</strong> يحوّل DC إلى AC لتشغيل الأحمال المنزلية.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>التوالي مقابل التوازي</h3>
+          <p><strong>التوالي (Series):</strong> يجمع الجهد (V) ويبقى التيار (A) كما هو؛ مناسب لرفع جهد السلسلة.</p>
+          <p><strong>التوازي (Parallel):</strong> يجمع التيار (A) ويبقى الجهد (V) كما هو؛ مناسب لزيادة السعة والقدرة.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="challenges" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <h3>التجربة 1: نظام 12V أساسي</h3>
+          <p>وصّل الألواح بمنظم الشحن، والمنظم بالبطارية، والبطارية بالإنفرتر، والإنفرتر بالأحمال مع مراعاة القطبية.</p>
+          <button class="action" onclick="loadChallenge(1)">تحميل التجربة في المختبر</button>
+        </div>
+        <div class="card">
+          <h3>التجربة 2: كشف عكس القطبية</h3>
+          <p>جرّب عكس موجب وسالب الألواح ولاحظ رسالة التحذير وحماية النظام.</p>
+          <button class="action" onclick="loadChallenge(2)">تحميل التجربة في المختبر</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Mester Doosh • محاكي الطاقة الشمسية - ورشة العمل التفاعلية</footer>
+
+  <script>
+    const DEVICES = [
+      { id: 'pv', name: 'الألواح الشمسية (PV)' },
+      { id: 'ctrl', name: 'منظم الشحن' },
+      { id: 'bat', name: 'البطارية 12V' },
+      { id: 'inv', name: 'الإنفرتر' },
+      { id: 'load', name: 'الأحمال (AC)' }
+    ];
+
+    let selectedPort = null;
+    let wires = [];
+
+    const nodesGrid = document.getElementById('nodesGrid');
+    const wireList = document.getElementById('wireList');
+    const statusBox = document.getElementById('statusBox');
+    const sunRange = document.getElementById('sunRange');
+    const sunVal = document.getElementById('sunVal');
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function renderNodes() {
+      nodesGrid.innerHTML = '';
+      DEVICES.forEach(dev => {
+        const div = document.createElement('div');
+        div.className = 'node';
+        div.innerHTML = `
+          <div class="node-title">${dev.name}</div>
+          <div class="ports">
+            <button class="port-btn pos" data-dev="${dev.id}" data-pol="+">+ موجب</button>
+            <button class="port-btn neg" data-dev="${dev.id}" data-pol="-">- سالب</button>
+          </div>
+        `;
+        nodesGrid.appendChild(div);
+      });
+
+      nodesGrid.querySelectorAll('.port-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const port = { dev: btn.dataset.dev, pol: btn.dataset.pol };
+          if (!selectedPort) {
+            selectedPort = port;
+            highlightSelected();
+            setStatus(`تم اختيار ${labelPort(port)} — اختر الطرف المقابل في جهاز آخر.`, '');
+            return;
+          }
+          if (selectedPort.dev === port.dev && selectedPort.pol === port.pol) {
+            selectedPort = null;
+            highlightSelected();
+            return;
+          }
+          addWire(selectedPort, port);
+          selectedPort = null;
+          highlightSelected();
+        });
+      });
+    }
+
+    function highlightSelected() {
+      nodesGrid.querySelectorAll('.port-btn').forEach(b => {
+        const match = selectedPort && b.dataset.dev === selectedPort.dev && b.dataset.pol === selectedPort.pol;
+        b.classList.toggle('selected', Boolean(match));
+      });
+    }
+
+    function labelPort(p) {
+      const dev = DEVICES.find(d => d.id === p.dev)?.name || p.dev;
+      return `${dev} (${p.pol})`;
+    }
+
+    function addWire(a, b) {
+      wires.push({ from: a, to: b });
+      renderWires();
+      evaluateSystem();
+    }
+
+    function renderWires() {
+      wireList.innerHTML = '';
+      wires.forEach((w, idx) => {
+        const li = document.createElement('li');
+        li.className = 'wire-chip';
+        li.innerHTML = `<span>${labelPort(w.from)} ↔ ${labelPort(w.to)}</span><button onclick="removeWire(${idx})">✕</button>`;
+        wireList.appendChild(li);
+      });
+      document.getElementById('wireCount').textContent = wires.length;
+    }
+
+    window.removeWire = function(idx) {
+      wires.splice(idx, 1);
+      renderWires();
+      evaluateSystem();
+    };
+
+    function hasPair(d1, d2, pol) {
+      return wires.some(w =>
+        (w.from.dev === d1 && w.to.dev === d2 && w.from.pol === pol && w.to.pol === pol) ||
+        (w.from.dev === d2 && w.to.dev === d1 && w.from.pol === pol && w.to.pol === pol)
+      );
+    }
+
+    function hasReversePolarity() {
+      return wires.some(w => w.from.dev !== w.to.dev && w.from.pol !== w.to.pol);
+    }
+
+    function evaluateSystem() {
+      const sun = Number(sunRange.value);
+      sunVal.textContent = `${sun}%`;
+
+      const pvOk = hasPair('pv', 'ctrl', '+') && hasPair('pv', 'ctrl', '-');
+      const batOk = hasPair('ctrl', 'bat', '+') && hasPair('ctrl', 'bat', '-');
+      const invOk = hasPair('bat', 'inv', '+') && hasPair('bat', 'inv', '-');
+      const loadOk = hasPair('inv', 'load', '+') && hasPair('inv', 'load', '-');
+
+      const pvW = pvOk ? Math.round(sun * 4) : 0;
+      const loadW = (batOk && invOk && loadOk) ? Math.round(180 + sun * 1.2) : 0;
+      const batV = batOk ? (12.0 + (pvOk ? sun * 0.018 : 0)).toFixed(1) : '12.0';
+
+      document.getElementById('pvPower').textContent = `${pvW} W`;
+      document.getElementById('batVolt').textContent = `${batV} V`;
+      document.getElementById('loadPower').textContent = `${loadW} W`;
+
+      if (hasReversePolarity()) {
+        setStatus('تحذير: تم اكتشاف عكس قطبية (موجب مع سالب)! افصل الأسلاك الخاطئة فورًا.', 'err');
+        return;
+      }
+      if (pvOk && batOk && invOk && loadOk) {
+        setStatus('ممتاز: النظام متصل بالكامل والقطبية سليمة؛ الطاقة تتدفق من الألواح إلى الأحمال.', 'ok');
+      } else {
+        setStatus('التوصيل غير مكتمل بعد. استخدم التوصيل التلقائي أو أكمل ربط PV ← منظم ← بطارية ← إنفرتر ← أحمال.', '');
+      }
+    }
+
+    function setStatus(msg, type) {
+      statusBox.className = 'status-box' + (type ? ` ${type}` : '');
+      statusBox.textContent = msg;
+    }
+
+    document.getElementById('autoWireBtn').addEventListener('click', () => {
+      wires = [];
+      const pairs = [['pv','ctrl'], ['ctrl','bat'], ['bat','inv'], ['inv','load']];
+      pairs.forEach(([a, b]) => {
+        wires.push({ from: { dev: a, pol: '+' }, to: { dev: b, pol: '+' } });
+        wires.push({ from: { dev: a, pol: '-' }, to: { dev: b, pol: '-' } });
+      });
+      renderWires();
+      evaluateSystem();
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', evaluateSystem);
+
+    document.getElementById('clearWiresBtn').addEventListener('click', () => {
+      wires = [];
+      renderWires();
+      evaluateSystem();
+    });
+
+    window.loadChallenge = function(num) {
+      document.querySelector('[data-tab="lab"]').click();
+      if (num === 1) {
+        document.getElementById('autoWireBtn').click();
+      } else {
+        wires = [
+          { from: { dev: 'pv', pol: '+' }, to: { dev: 'ctrl', pol: '-' } },
+          { from: { dev: 'pv', pol: '-' }, to: { dev: 'ctrl', pol: '+' } }
+        ];
+        renderWires();
+        evaluateSystem();
+      }
+    };
+
+    sunRange.addEventListener('input', evaluateSystem);
+    renderNodes();
+    renderWires();
+    evaluateSystem();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
