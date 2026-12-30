@@ -1,4 +1,4 @@
-const CACHE_NAME = 'solar-simulator-v2';
+const CACHE_NAME = 'solar-simulator-v3';
 const ASSETS = [
   './',
   './index.html',
